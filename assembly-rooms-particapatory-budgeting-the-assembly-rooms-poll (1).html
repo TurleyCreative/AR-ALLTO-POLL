@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><title>Co-Design</title><meta name="robots" content="noindex"/><link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet"/><script src="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><link rel="stylesheet" href="https://use.typekit.net/dfg2dug.css"/><style>:root{--ink:#0f0e0d;--paper:#f8f6f1;--mid:#e9e5dc;--ghost:#9a9590;--accent:#c0392b;--teal:#2a7c6b;--amber:#d4820a;--f-body:"tt-commons-pro",system-ui,sans-serif;--ease:cubic-bezier(.4,0,.2,1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:var(--f-body);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+b,strong,h1,h2,h3,h4,th{font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+.tag{display:inline-flex;align-items:center;gap:10px;font-size:9px;letter-spacing:.24em;text-transform:uppercase;margin-bottom:16px}.tag i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}.tag span{opacity:.7}
+.v-head{padding:28px 24px 20px}
+.v-title{font-family:var(--f-body);font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1;margin-bottom:14px;color:var(--ink)}
+.v-intro{font-size:15px;line-height:1.8;color:#3a3733;white-space:pre-line}
+.v-anon{font-size:11px;letter-spacing:.04em;color:var(--ghost);margin-top:12px}
+.mapwrap{position:relative}
+#vmap{height:46vh;min-height:260px;border-top:1px solid var(--mid);border-bottom:1px solid var(--mid)}
+.map-label{position:absolute;top:14px;left:14px;background:rgba(15,14,13,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:10px 14px;border-radius:4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#e8e4dd;pointer-events:none;border-top:2px solid var(--accent);z-index:2}
+.v-list{padding:20px 20px 170px}
+.v-list h3,.cat{font-size:9px;letter-spacing:.24em;text-transform:uppercase;font-weight:400;color:var(--ink);opacity:.7;margin:0 2px 12px}
+.plot{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid rgba(15,14,13,.14);border-radius:6px;padding:12px 14px;margin-bottom:8px;transition:border-color .15s}
+.plot:hover{border-color:rgba(15,14,13,.35)}
+.plot .sw{width:12px;height:12px;border-radius:50%;flex:none;background:var(--mid)}.plot .nm{font-weight:600;font-size:14px}.plot .sub{font-size:12px;color:var(--ghost)}
+.plot .pick{margin-left:auto;font-size:13px;font-weight:600;text-align:right}
+.plot .pick.none{color:var(--accent);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--mid);padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
+.money{display:flex;align-items:center;gap:8px;font-size:13px;color:#3a3733;margin-bottom:12px;flex-wrap:wrap}
+.chip{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:4px 10px;border-radius:100px}
+.chip.ok{background:rgba(42,124,107,.12);color:var(--teal)}.chip.warn{background:rgba(212,130,10,.13);color:#9a5d05}.chip.bad{background:rgba(192,57,43,.12);color:var(--accent)}
+.go{width:100%;border:0;border-radius:4px;background:var(--accent);color:#fff;font-weight:600;padding:15px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-family:var(--f-body)}.go:hover{opacity:.9}.go:disabled{opacity:.45;cursor:not-allowed}
+.sheet-bg{position:fixed;inset:0;background:rgba(15,14,13,.45);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:var(--paper);border-radius:8px 8px 0 0;z-index:21;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.sheet h2{font-size:20px;font-weight:600;line-height:1.15;margin:0 0 4px}.sheet .sub{font-size:12px;color:var(--ghost);margin-bottom:6px}
+.cat{display:flex;align-items:center;gap:8px;margin:18px 2px 8px}.cat i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.opt{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid rgba(15,14,13,.14);border-radius:6px;padding:11px 12px;margin-bottom:6px;text-align:left;font-size:13.5px;font-weight:600;transition:border-color .15s,background .15s}
+.opt:hover{background:rgba(0,0,0,.02)}.opt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.opt .dot{width:14px;height:14px;border-radius:50%;flex:none}.opt .m{margin-left:auto;font-size:11px;font-weight:600}.opt small{font-size:11px;font-weight:500;color:var(--ghost)}
+.storeys{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:6px;background:rgba(15,14,13,.05);font-size:13px;font-weight:600}
+.storeys span{margin-right:auto}.storeys b{min-width:18px;text-align:center;font-size:16px}.storeys em{font-style:normal;font-size:11px;color:var(--ghost);font-weight:500}
+.storeys .step{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(15,14,13,.2);background:#fff;font-size:18px;line-height:1;font-weight:600}.storeys .step:disabled{opacity:.35}
+.m.ok{color:var(--teal)}.m.warn{color:#9a5d05}
+.clear{background:none;border:0;color:var(--ghost);text-decoration:underline;padding:10px 2px;font-size:12px}
+.thanks{padding:64px 28px;max-width:520px;margin:0 auto}.thanks h2{font-size:clamp(26px,7vw,36px);font-weight:600;line-height:1.1;margin:0 0 14px}.thanks p{font-size:15px;line-height:1.8;color:#3a3733}
+.link{display:inline-block;background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--ink);margin-top:16px;font-weight:600;font-size:14px}
+.r{display:grid;grid-template-columns:340px minmax(0,1fr);height:100vh;height:100dvh}
+.r-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.r-tabs{display:flex;align-items:center;padding:0 32px;border-bottom:1px solid var(--mid);background:var(--paper);flex:none}
+.r-tab{background:none;border:0;border-bottom:2px solid transparent;padding:20px 2px 16px;margin-right:26px;font-family:var(--f-body);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--ghost)}.r-tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.r-tabs .r-foot{margin:0 0 0 auto}
+.r-panes{position:relative;flex:1;min-height:0}.r-pane{position:absolute;inset:0;overflow:auto}.r-pane.off{visibility:hidden}#rmap{position:absolute;inset:0}
+.dash{padding:28px 32px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px 36px;align-content:start}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{background:#fff;border:1px solid var(--mid);border-radius:6px;padding:16px 18px}.kpi.hero{border-top:2px solid var(--accent)}
+.kpi small{display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ghost);margin-bottom:8px}.kpi b{display:block;font-size:clamp(22px,2vw,32px);font-weight:600;line-height:1.1}.kpi span{display:block;font-size:12px;color:#3a3733;margin-top:6px}
+.d-h{font-size:9px;letter-spacing:.24em;text-transform:uppercase;opacity:.7;margin:0 0 14px;font-weight:400}
+.pc{background:#fff;border:1px solid var(--mid);border-radius:6px;padding:16px 18px;margin-bottom:12px}.pc .t{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.pc .nm{font-weight:600;font-size:16px}.pc .facts{font-size:11.5px;color:var(--ghost);margin-top:3px}.pc .win{text-align:right;font-weight:600;font-size:15px}
+.pc .win em{display:block;font-style:normal;font-weight:600;font-size:11.5px;margin-top:3px}.pc .win em.ok{color:var(--teal)}.pc .win em.warn{color:#9a5d05}.pc .win em.bad{color:var(--accent)}
+.pc .stack{margin:12px 0 9px}.pc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:#3a3733}.pc ol li{display:inline-flex;align-items:center;gap:6px}.pc ol i{width:9px;height:9px;border-radius:50%}
+.hb{display:grid;grid-template-columns:minmax(110px,36%) minmax(0,1fr) 64px;align-items:center;gap:8px 12px;font-size:12.5px;margin-bottom:26px}
+.hb .lb{display:flex;align-items:center;gap:7px;min-width:0}.hb .lb i{width:9px;height:9px;border-radius:50%;flex:none}.hb .lb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .tr{height:14px}.hb .tr i{display:block;height:100%;min-width:3px;border-radius:0 4px 4px 0}.hb .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}.hb .v em{font-style:normal;font-weight:400;color:var(--ghost)}
+.dn{display:flex;align-items:center;gap:28px;margin-bottom:30px}.dn svg{flex:none;width:172px;height:172px}.dn-n{font-size:34px;font-weight:600;fill:var(--ink)}.dn-u{font-size:10px;letter-spacing:.2em;text-transform:uppercase;fill:var(--ghost)}
+.dn ul{list-style:none;margin:0;padding:0;flex:1;min-width:0;display:grid;gap:8px;font-size:12.5px}.dn li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center}
+.dn li i{width:9px;height:9px;border-radius:50%}.dn li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dn li b{font-variant-numeric:tabular-nums}.dn li em{font-style:normal;font-weight:400;color:var(--ghost);margin-left:2px}
+.hist{display:flex;gap:6px;height:170px;align-items:stretch;margin-bottom:8px}.hist .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.hist .col i{display:block;width:100%;min-height:0;border-radius:4px 4px 0 0}.hist .col .n{font-size:12px;font-weight:600;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.hist .col .x{font-size:10.5px;color:var(--ghost);margin-top:6px;border-top:1px solid rgba(15,14,13,.25);width:100%;text-align:center;padding-top:5px;white-space:nowrap}
+i.ok{background:var(--teal)}i.warn{background:var(--amber)}i.bad{background:var(--accent)}.leg i.ok,.leg i.warn,.leg i.bad{border-radius:2px}
+.r-nav{background:#0f0e0d;display:flex;flex-direction:column;align-items:center;padding:18px 0}.r-nav i{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.r-nav span{margin-top:auto;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--ghost)}
+.r-left{padding:44px 32px 32px;border-right:1px solid var(--mid);display:flex;flex-direction:column;background:var(--paper)}
+.r-left h1{font-size:clamp(24px,2.2vw,32px);font-weight:600;line-height:1.1;margin:0 0 6px}
+.r-qr{background:#fff;border:1px solid var(--mid);border-radius:6px;padding:16px;margin:22px 0 14px}.r-qr svg,.r-qr img{width:100%;height:auto;display:block}
+.r-scan{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--accent)}.r-url{font-size:11px;color:var(--ghost);word-break:break-all;margin-top:4px}
+.r-count{margin-top:auto;border-top:1px solid var(--mid);padding-top:18px}.r-count b{font-size:72px;font-weight:600;line-height:1;display:block}.r-count span{font-size:9px;letter-spacing:.24em;text-transform:uppercase;opacity:.7}
+.r-map,#rmap{height:100vh;height:100dvh}
+.r-right{padding:40px 32px;overflow:auto;border-left:1px solid var(--mid);background:var(--paper)}
+.r-right h2{font-size:9px;letter-spacing:.24em;text-transform:uppercase;font-weight:400;opacity:.7;margin:0 0 14px}.r-right h2~h2{margin-top:26px}
+.rp{margin-bottom:18px}.rp .t{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}.rp .t b{font-weight:600}
+.stack{display:flex;gap:2px;height:16px}.stack i{display:block;height:100%;min-width:3px}.stack i:first-child{border-radius:4px 0 0 4px}.stack i:last-child{border-radius:0 4px 4px 0}.stack i:only-child{border-radius:4px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#3a3733;margin:10px 0 6px}.leg span{display:inline-flex;align-items:center;gap:7px}.leg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.scen{background:#fff;border:1px solid var(--mid);border-top:2px solid var(--accent);border-radius:4px;padding:16px 18px;margin:4px 0 14px}.scen .big{font-size:24px;font-weight:600;line-height:1.15;margin:6px 0}
+.r-note{font-size:15px;line-height:1.8;color:#3a3733}
+.r-foot{font-size:11px;color:var(--ghost);display:flex;gap:12px;align-items:center;margin-top:18px}
+.r-foot button{background:none;border:1px solid var(--mid);border-radius:4px;padding:6px 12px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--ink)}
+@media (max-width:900px){.r{grid-template-columns:1fr;height:auto}.r-left{border:0}.r-panes{height:auto}.r-pane{position:static}.r-pane.off{display:none}#pane1{position:relative;height:60vh}.dash,.r-right .dash{grid-template-columns:1fr;padding:20px 16px}.r-tabs{padding:0 16px;flex-wrap:wrap}}
+.r-right .dash{grid-template-columns:1fr;padding:0;gap:18px}
+</style></head><body><div id="app"></div><script>(function pollRuntime(C) {
+  var G = C.group, M = G.money;
+  var mode = window.__POLL_MODE || (/[?&]results\b/.test(location.search) ? 'results' : 'vote');
+  var app = document.getElementById('app');
+  var esc = function(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var optById = {}, optByLabel = {}, catById = {};
+  G.options.forEach(function(o) { optById[o.id] = o; optByLabel[o.label] = o; });
+  G.categories.forEach(function(c) { catById[c.id] = c; });
+  var money = function(v) {
+    var a = Math.abs(v), s = a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'm' : a >= 1e3 ? Math.round(a / 1e3) + 'k' : String(Math.round(a));
+    return (v < 0 ? '−' : '') + M.currency + s;
+  };
+  var ERV = M.mode !== 'value';
+  /** The cost multiplier for a number of storeys: that figure, else the nearest lower one, else 1. */
+  var storeyMult = function(n) { for (var k = n; k >= 1; k--) if (M.storeyMult && M.storeyMult[k] != null) return +M.storeyMult[k]; return 1; };
+  /**
+   * What a use on a plot costs and brings back. Floor area = plot area × storeys (ground-only uses stay
+   * at one); cost = floor area × cost/m² × the storey multiplier × the heritage multiplier (heritage plots).
+   * ERV: rent a year = floor area × ERV/m²/month × 12. Capital value: value = floor area × value/m².
+   */
+  var fin = function(o, plot, chosen) {
+    var most = Math.max(1, plot.storeys || 1);
+    var floors = o.groundOnly ? 1 : plot.chooseStoreys ? Math.min(most, Math.max(1, chosen || 1)) : most, area = plot.areaM2 * floors;
+    var cost = (o.costM2 || 0) * area * storeyMult(floors) * (+plot.heritage || 1);
+    var value = ERV ? 0 : (o.valueM2 || 0) * area, rent = ERV ? (o.valueM2 || 0) * area * 12 : 0;
+    return { cost: cost, value: value, rent: rent, net: value - cost, floors: floors, area: area };
+  };
+  var scenario = function(picks, storeys) {
+    var t = { cost: 0, value: 0, rent: 0, net: 0, n: 0 };
+    C.plots.forEach(function(p) { var o = optById[picks[p.id]]; if (!o) return; var f = fin(o, p, storeys && storeys[p.id]); t.cost += f.cost; t.value += f.value; t.rent += f.rent; t.net += f.net; t.n++; });
+    return t;
+  };
+  var years = function(y) {
+    if (!isFinite(y)) return 'never';
+    if (y < 1) return 'under a year';
+    if (y < 10) return (Math.round(y * 10) / 10) + ' years';
+    return y >= 100 ? '100+ years' : Math.round(y) + ' years';
+  };
+  /** The subsidy needed: the cost rent doesn't repay within the target (ERV), or cost less value. */
+  var shortfall = function(t) { return ERV ? (M.target != null ? Math.max(0, t.cost - t.rent * M.target) : null) : Math.max(0, -t.net); };
+  var paysItself = function(t) { return ERV ? t.cost === 0 || (t.rent > 0 && (M.target == null || t.cost / t.rent <= M.target)) : t.net >= 0; };
+  var overCap = function(t) { var sh = shortfall(t); return M.cap != null && sh != null && sh > M.cap; };
+  var status = function(t, plotOnly) {
+    if (ERV) {
+      if (!t.cost) return { cls: 'ok', text: 'No cost' };
+      if (!t.rent) return { cls: 'bad', text: 'No rent: fully subsidised' + (plotOnly ? '' : ' (' + money(t.cost) + ')') };
+      var y = t.cost / t.rent, txt = 'Pays back in ' + years(y);
+      if (M.target == null || y <= M.target) return { cls: 'ok', text: txt };
+      if (plotOnly) return { cls: 'warn', text: txt };
+      var sh = shortfall(t);
+      return { cls: overCap(t) ? 'bad' : 'warn', text: txt + ': needs ' + money(sh) + ' to pay back in ' + M.target + (overCap(t) ? ', over the ' + money(M.cap) + ' available' : '') };
+    }
+    if (t.net >= 0) return { cls: 'ok', text: 'Self-funding' + (t.net > 0 ? ' (+' + money(t.net) + ')' : '') };
+    var need = -t.net;
+    if (plotOnly) return { cls: 'warn', text: 'Needs ' + money(need) + ' subsidy' };
+    if (M.cap != null && need > M.cap) return { cls: 'bad', text: 'Needs ' + money(need) + ' subsidy, ' + money(need - M.cap) + ' over the ' + money(M.cap) + ' available' };
+    return { cls: 'warn', text: 'Needs ' + money(need) + ' subsidy' + (M.cap != null ? ' of ' + money(M.cap) + ' available' : '') };
+  };
+  var showMoney = M.on && (mode === 'results' || M.showVoters);
+  var plotFacts = function(p, chosen) {
+    var n = p.chooseStoreys ? Math.min(p.storeys || 1, chosen || 1) : p.storeys || 1;
+    return Math.round(p.areaM2).toLocaleString('en-GB') + ' m²'
+      + (p.chooseStoreys && p.storeys > 1 ? ' · ' + n + ' storey' + (n > 1 ? 's' : '') + ' (up to ' + p.storeys + ')' : n > 1 ? ' · ' + n + ' storeys' : '')
+      + (+p.heritage > 1 ? ' · heritage ×' + +p.heritage : '');
+  };
+  var bounds = function() {
+    var b = [180, 90, -180, -90];
+    C.plots.forEach(function(p) { p.ring.forEach(function(c) { b[0] = Math.min(b[0], c[0]); b[1] = Math.min(b[1], c[1]); b[2] = Math.max(b[2], c[0]); b[3] = Math.max(b[3], c[1]); }); });
+    if (b[0] > b[2] && C.redLine) C.redLine.forEach(function(c) { b[0] = Math.min(b[0], c[0]); b[1] = Math.min(b[1], c[1]); b[2] = Math.max(b[2], c[0]); b[3] = Math.max(b[3], c[1]); });
+    return b[0] <= b[2] ? [[b[0], b[1]], [b[2], b[3]]] : null;
+  };
+  var centroid = function(ring) { var x = 0, y = 0; ring.forEach(function(c) { x += c[0]; y += c[1]; }); return [x / ring.length, y / ring.length]; };
+  var plotsFC = function(colourOf, labelOf) {
+    return {
+      type: 'FeatureCollection',
+      features: C.plots.map(function(p) { return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [p.ring] }, properties: { id: p.id, colour: colourOf(p), label: labelOf(p) } }; })
+        .concat(C.plots.map(function(p) { return { type: 'Feature', geometry: { type: 'Point', coordinates: centroid(p.ring) }, properties: { id: p.id, label: labelOf(p), pt: true } }; })),
+    };
+  };
+  var makeMap = function(el, interactive, onReady) {
+    if (!window.mapboxgl || !C.token) { el.innerHTML = '<p style="padding:20px;color:#888">Map unavailable.</p>'; return null; }
+    mapboxgl.accessToken = C.token;
+    var b = bounds();
+    var opts = { container: el, style: C.style, attributionControl: false, interactive: interactive, cooperativeGestures: interactive };
+    if (b) { opts.bounds = b; opts.fitBoundsOptions = { padding: 40 }; } else { opts.center = [-1.5, 52.5]; opts.zoom = 5; }
+    var m = new mapboxgl.Map(opts);
+    m.addControl(new mapboxgl.AttributionControl({ compact: true }));
+    m.on('load', function() {
+      if (C.redLine) {
+        m.addSource('rl', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [C.redLine] }, properties: {} } });
+        m.addLayer({ id: 'rl', type: 'line', source: 'rl', paint: { 'line-color': '#c0392b', 'line-width': 2.5, 'line-dasharray': [2, 1] } });
+      }
+      m.addSource('plots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      m.addLayer({ id: 'plots-f', type: 'fill', source: 'plots', filter: ['!', ['has', 'pt']], paint: { 'fill-color': ['get', 'colour'], 'fill-opacity': 0.72 } });
+      m.addLayer({ id: 'plots-l', type: 'line', source: 'plots', filter: ['!', ['has', 'pt']], paint: { 'line-color': '#ffffff', 'line-width': 2 } });
+      m.addLayer({ id: 'plots-t', type: 'symbol', source: 'plots', filter: ['has', 'pt'], layout: { 'text-field': ['get', 'label'], 'text-size': interactive ? 13 : 20, 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'], 'text-max-width': 9 }, paint: { 'text-color': '#111', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
+      onReady && onReady(m);
+    });
+    return m;
+  };
+  var vid = (function() {
+    var k = 'allto:poll:vid', v = null;
+    try { v = localStorage.getItem(k); } catch (e) {}
+    if (!v) { v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); try { localStorage.setItem(k, v); } catch (e) {} }
+    return v;
+  })();
+  var DONE_KEY = 'allto:poll:' + G.id + ':picks';
+
+  // ------------------------------------------------------------------ voting
+  function vote() {
+    var picks = {}, storeys = {}, done = false;
+    try { var saved = JSON.parse(localStorage.getItem(DONE_KEY) || 'null'); if (saved) { if (saved.picks) { picks = saved.picks; storeys = saved.storeys || {}; } else picks = saved; done = true; } } catch (e) {}
+    var map = null, built = false;
+    function render() {
+      if (done) { if (map) map.remove(); map = null; built = false; return thanks(); }
+      if (!built) {
+        app.innerHTML = '<div class="v-head"><div class="tag"><i></i><span>' + esc(C.project || G.label) + '</span></div><div class="v-title">' + esc(C.title) + '</div>'
+          + (C.intro ? '<div class="v-intro">' + esc(C.intro) + '</div>' : '')
+          + '<div class="v-anon">Anonymous: no names or contact details are asked for or kept.</div></div>'
+          + '<div class="mapwrap"><div id="vmap"></div><div class="map-label">Tap a plot to choose its use</div></div><div class="v-list" id="vlist"></div><div class="bar" id="vbar"></div>';
+        built = true;
+        map = makeMap(document.getElementById('vmap'), true, function(m) {
+          paint(m);
+          m.on('click', 'plots-f', function(e) { var f = e.features && e.features[0]; if (f) pick(f.properties.id); });
+          m.on('mouseenter', 'plots-f', function() { m.getCanvas().style.cursor = 'pointer'; });
+          m.on('mouseleave', 'plots-f', function() { m.getCanvas().style.cursor = ''; });
+        });
+      }
+      var t = scenario(picks, storeys), st = status(t), over = overCap(t);
+      document.getElementById('vlist').innerHTML = '<h3>Choose a use for each plot</h3>'
+        + C.plots.map(function(p) {
+          var o = optById[picks[p.id]];
+          return '<button class="plot" data-p="' + esc(p.id) + '"><span class="sw" style="background:' + esc(o ? o.color : '#ddd') + '"></span><span><div class="nm">' + esc(p.name) + '</div><div class="sub">' + plotFacts(p, storeys[p.id]) + '</div></span>'
+            + '<span class="pick' + (o ? '' : ' none') + '">' + (o ? esc(o.label) + (showMoney ? '<div class="sub">' + esc(status(fin(o, p, storeys[p.id]), true).text) + '</div>' : '') : 'Choose') + '</span></button>';
+        }).join('');
+      document.getElementById('vbar').innerHTML = (showMoney && t.n ? '<div class="money"><span>Your picks cost ' + money(t.cost) + (ERV ? (t.rent ? ' and earn ' + money(t.rent) + ' a year' : '') : t.value ? ', bring back ' + money(t.value) : '') + '</span><span class="chip ' + st.cls + '">' + esc(st.text) + '</span></div>' : '')
+        + '<button class="go" id="send"' + (t.n && !(over && M.blockOverCap) ? '' : ' disabled') + '>' + (over && M.blockOverCap ? 'Over the subsidy available' : t.n ? 'Submit my picks (' + t.n + ' of ' + C.plots.length + ')' : 'Pick a use for a plot to start') + '</button>';
+      app.querySelectorAll('.plot').forEach(function(b) { b.onclick = function() { pick(b.dataset.p); }; });
+      document.getElementById('send').onclick = send;
+      paint();
+    }
+    function paint(m) {
+      m = m || map;
+      if (!m || !m.getSource('plots')) return;
+      m.getSource('plots').setData(plotsFC(function(p) { var o = optById[picks[p.id]]; return o ? o.color : p.color; }, function(p) { var o = optById[picks[p.id]]; return p.name + (o ? '\n' + o.label : ''); }));
+    }
+    function pick(pid) {
+      var p = C.plots.filter(function(x) { return x.id === pid; })[0];
+      if (!p) return;
+      var cats = G.categories.concat([{ id: null, label: G.categories.length ? 'Other' : '', color: '#999' }]);
+      var html = '<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-label="Choose a use"><h2>' + esc(p.name) + '</h2><div class="sub">' + plotFacts(p, storeys[pid]) + '</div>';
+      if (p.chooseStoreys && p.storeys > 1) {
+        var ns = Math.min(p.storeys, storeys[pid] || 1), mult = storeyMult(ns);
+        html += '<div class="storeys"><span>How many storeys?</span><button class="step" data-s="-1" aria-label="Fewer storeys"' + (ns <= 1 ? ' disabled' : '') + '>−</button><b>' + ns + '</b><button class="step" data-s="1" aria-label="More storeys"' + (ns >= p.storeys ? ' disabled' : '') + '>+</button>'
+          + (showMoney && mult !== 1 ? '<em>build cost ×' + mult + '</em>' : '') + '</div>';
+      }
+      cats.forEach(function(c) {
+        var opts = G.options.filter(function(o) { return ((o.categoryId || null) === c.id || (c.id === null && o.categoryId && !catById[o.categoryId])) && (!p.allowed || p.allowed.indexOf(o.id) >= 0); });
+        if (!opts.length) return;
+        if (c.label) html += '<div class="cat"><i style="background:' + esc(c.color) + '"></i>' + esc(c.label) + '</div>';
+        opts.forEach(function(o) {
+          var fo = fin(o, p, storeys[pid]), s = showMoney ? status(fo, true) : null;
+          html += '<button class="opt' + (picks[pid] === o.id ? ' on' : '') + '" data-o="' + esc(o.id) + '"><span class="dot" style="background:' + esc(o.color) + '"></span>' + esc(o.label)
+            + (o.groundOnly && p.chooseStoreys && p.storeys > 1 ? '<small>ground floor only</small>' : '')
+            + (s ? '<span class="m ' + s.cls + '">' + esc(ERV ? (s.cls === 'bad' ? 'No rent' : s.text.replace('Pays back in ', '')) : s.cls === 'ok' ? 'Pays for itself' : 'Needs ' + money(-fo.net)) + '</span>' : '') + '</button>';
+        });
+      });
+      html += (picks[pid] ? '<button class="clear" data-o="">Clear this plot</button>' : '') + '</div>';
+      var box = document.createElement('div');
+      box.innerHTML = html;
+      document.body.appendChild(box);
+      var close = function() { box.remove(); };
+      box.querySelector('.sheet-bg').onclick = close;
+      box.querySelectorAll('[data-o]').forEach(function(b) {
+        b.onclick = function() { if (b.dataset.o) picks[pid] = b.dataset.o; else delete picks[pid]; close(); render(); };
+      });
+      box.querySelectorAll('[data-s]').forEach(function(b) {
+        b.onclick = function() { storeys[pid] = Math.max(1, Math.min(p.storeys, (storeys[pid] || 1) + +b.dataset.s)); close(); render(); pick(pid); };
+      });
+    }
+    function send() {
+      var t = scenario(picks, storeys), sub = String(Date.now()), ts = new Date().toISOString();
+      var rows = C.plots.filter(function(p) { return picks[p.id]; }).map(function(p) {
+        var o = optById[picks[p.id]], f = fin(o, p, storeys[p.id]), c = catById[o.categoryId];
+        return { id: sub + '-' + p.id, submissionId: sub, visitorId: vid, zoneId: p.id, zoneName: p.name, choice: o.label, category: c ? c.label : '', areaM2: Math.round(p.areaM2),
+          storeys: f.floors, floorAreaM2: Math.round(f.area), heritageMultiplier: +p.heritage || 1, storeyMultiplier: storeyMult(f.floors),
+          cost: Math.round(f.cost), value: ERV ? null : Math.round(f.value), net: ERV ? null : Math.round(f.net), annualRent: ERV ? Math.round(f.rent) : null, paybackYears: f.rent ? Math.round((f.cost / f.rent) * 10) / 10 : null,
+          scenarioCost: Math.round(t.cost), scenarioValue: ERV ? null : Math.round(t.value), scenarioNet: ERV ? null : Math.round(t.net), scenarioAnnualRent: ERV ? Math.round(t.rent) : null, scenarioShortfall: shortfall(t) != null ? Math.round(shortfall(t)) : null, scenarioPaybackYears: t.rent ? Math.round((t.cost / t.rent) * 10) / 10 : null, source: 'poll', timestamp: ts };
+      });
+      // Leave out empty figures rather than sending null: flows whose schema types them as numbers reject null.
+      rows.forEach(function(r) { Object.keys(r).forEach(function(k) { if (r[k] == null) delete r[k]; }); });
+      var btn = document.getElementById('send');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      var post = G.submitUrl ? fetch(G.submitUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: rows }) }) : Promise.resolve();
+      post.then(function(r) {
+        if (r && !r.ok) throw new Error('flow ' + r.status);
+        try { localStorage.setItem(DONE_KEY, JSON.stringify({ picks: picks, storeys: storeys })); } catch (e) {}
+        done = true; render();
+      }).catch(function(err) {
+        // A status means the flow answered with an error; no status means the reply never reached the page (network, or blocked by the browser).
+        var m = /^flow (\d+)/.exec(err && err.message || '');
+        btn.disabled = false; btn.textContent = m ? 'The flow replied ' + m[1] + ' — try again' : 'Couldn’t reach the flow — try again';
+        if (window.console) console.warn('Poll submit failed', err);
+      });
+    }
+    function thanks() {
+      app.innerHTML = '<div class="thanks"><div class="tag"><i></i><span>' + esc(C.project || G.label) + '</span></div><h2>Thank you</h2><p>Your picks are in. Keep an eye on the screen for what everyone chose.</p>'
+        + '<button class="link" id="again">Change my picks</button>' + (G.showResults ? '<br><button class="link" id="see">See what everyone picked</button>' : '') + '</div>';
+      document.getElementById('again').onclick = function() { done = false; render(); };
+      var see = document.getElementById('see');
+      if (see) see.onclick = function() { results(true); };
+    }
+    render();
+  }
+
+  // ------------------------------------------------------------------ results
+  /** Everyone's latest picks: one scenario per voter (their newest submission). */
+  function aggregate(rows) {
+    var plotIds = {};
+    C.plots.forEach(function(p) { plotIds[p.id] = p; });
+    var latest = {};
+    rows.filter(function(r) { return r && r.choice && plotIds[r.zoneId]; }).forEach(function(r) {
+      var who = r.visitorId || r.submissionId || r.id, sub = String(r.submissionId || r.timestamp || '');
+      var cur = latest[who];
+      if (!cur || sub > cur.sub) latest[who] = { sub: sub, picks: {}, storeys: {} };
+      if (latest[who].sub === sub) { var o = optByLabel[r.choice]; if (o) { latest[who].picks[r.zoneId] = o.id; if (+r.storeys) latest[who].storeys[r.zoneId] = +r.storeys; } }
+    });
+    var ballots = Object.keys(latest).map(function(k) { return latest[k]; }).filter(function(b) { return Object.keys(b.picks).length; });
+    var voters = ballots.map(function(b) { return b.picks; });
+    var counts = {}, cats = {};
+    C.plots.forEach(function(p) { counts[p.id] = {}; });
+    voters.forEach(function(v) { Object.keys(v).forEach(function(pid) { var o = optById[v[pid]]; counts[pid][o.id] = (counts[pid][o.id] || 0) + 1; var ck = o.categoryId || ''; cats[ck] = (cats[ck] || 0) + 1; }); });
+    var top = {};
+    C.plots.forEach(function(p) { var best = null; G.options.forEach(function(o) { var n = counts[p.id][o.id] || 0; if (n && (!best || n > counts[p.id][best])) best = o.id; }); if (best) top[p.id] = best; });
+    // On plots where voters choose the storeys: the median choice of those who picked the winning use.
+    var topStoreys = {};
+    C.plots.forEach(function(p) {
+      if (!p.chooseStoreys || !top[p.id]) return;
+      var ns = ballots.filter(function(b) { return b.picks[p.id] === top[p.id] && b.storeys[p.id]; }).map(function(b) { return b.storeys[p.id]; }).sort(function(a, b) { return a - b; });
+      if (ns.length) topStoreys[p.id] = ns[Math.floor((ns.length - 1) / 2)];
+    });
+    var selfFunding = ballots.filter(function(b) { return paysItself(scenario(b.picks, b.storeys)); }).length;
+    return { voters: voters.length, ballots: ballots, counts: counts, cats: cats, top: top, topStoreys: topStoreys, selfFunding: selfFunding };
+  }
+
+  function results(inline) {
+    var map = null, A = null, last = null;
+    // The QR points at the poll page: its set address, else this page itself (when it is the poll page opened with ?results).
+    var url = C.voteUrl || (window.__POLL_MODE ? '' : location.href.replace(/[?#].*$/, ''));
+    if (/^file:/.test(url)) url = '';
+    app.innerHTML = inline
+      ? '<div class="r-right" style="border:0;padding:20px 16px"><h2>What everyone picked</h2><div id="rbody" class="dash">Loading…</div><button class="link" id="back">Back</button></div>'
+      : '<div class="r"><div class="r-left"><div class="tag"><i></i><span>Live results</span></div><h1>' + esc(C.title) + '</h1>'
+        + '<div class="r-qr" id="qr"></div><div class="r-scan">Scan to have your say</div><div class="r-url">' + esc(url) + '</div>'
+        + '<div class="r-count"><b id="nv">0</b><span>people have voted</span></div></div>'
+        + '<div class="r-main"><div class="r-tabs" role="tablist"><button class="r-tab on" role="tab" data-tab="0">Results</button><button class="r-tab" role="tab" data-tab="1">Map</button>'
+        + '<div class="r-foot"><span id="upd"></span><button id="csv">Download results (CSV)</button></div></div>'
+        + '<div class="r-panes"><div class="r-pane" id="pane0"><div id="rbody" class="dash">Loading…</div></div>'
+        + '<div class="r-pane off" id="pane1"><div id="rmap"></div><div class="map-label">Most popular use on each plot</div></div></div></div></div>';
+    if (inline) document.getElementById('back').onclick = function() { vote(); };
+    // Tabs: click, or 1/2, arrow keys and a presentation clicker (Page Up/Down).
+    var tab = 0, tabs = app.querySelectorAll('.r-tab');
+    var show = function(i) {
+      tab = i;
+      tabs.forEach(function(b, k) { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      [0, 1].forEach(function(k) { var el = document.getElementById('pane' + k); if (el) el.classList.toggle('off', k !== i); });
+      if (map && i === 1) { map.resize(); var bb = bounds(); if (bb) map.fitBounds(bb, { padding: 70, duration: 0 }); }
+    };
+    tabs.forEach(function(b) { b.onclick = function() { show(+b.dataset.tab); }; });
+    if (!inline) document.addEventListener('keydown', function(e) {
+      if (e.key === '1') show(0); else if (e.key === '2') show(1);
+      else if (/^(ArrowRight|ArrowLeft|PageDown|PageUp)$/.test(e.key)) { e.preventDefault(); show(tab ? 0 : 1); }
+    });
+    var qr = document.getElementById('qr');
+    if (qr && !url) qr.innerHTML = '<p style="font-size:12px;line-height:1.5;padding:12px">Add the poll page’s web address in Settings › Co-Design › Presentation poll, then download this screen again, for a QR code here.</p>';
+    else if (qr && window.qrcode) { var q = qrcode(0, 'M'); q.addData(url); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); }
+    if (!inline) map = makeMap(document.getElementById('rmap'), false, function() { draw(); });
+    var csv = document.getElementById('csv');
+    if (csv) csv.onclick = function() {
+      if (!A) return;
+      var L = [['Plot', 'Area m2', 'Category', 'Use', 'Votes', 'Share of the plot’s votes']];
+      C.plots.forEach(function(p) {
+        var tot = Object.keys(A.counts[p.id]).reduce(function(s, k) { return s + A.counts[p.id][k]; }, 0);
+        G.options.forEach(function(o) { var n = A.counts[p.id][o.id] || 0; if (n) L.push([p.name, Math.round(p.areaM2), (catById[o.categoryId] || {}).label || '', o.label, n, tot ? (n / tot * 100).toFixed(1) + '%' : '']); });
+      });
+      L.push([], ['People who voted', A.voters]);
+      if (M.on) {
+        var t = scenario(A.top, A.topStoreys);
+        C.plots.forEach(function(p) { if (A.topStoreys[p.id]) L.push([p.name + ': storeys for the most popular use (median)', A.topStoreys[p.id]]); });
+        if (ERV) L.push(['Most popular scenario: cost', Math.round(t.cost)], ['Most popular scenario: rent a year', Math.round(t.rent)], ['Most popular scenario: payback (years)', t.rent ? Math.round((t.cost / t.rent) * 10) / 10 : 'never'], ['Subsidy to pay back within ' + (M.target != null ? M.target + ' years' : 'the target'), shortfall(t) != null ? Math.round(shortfall(t)) : ''], ['Scenarios paying back within the target', A.selfFunding + ' of ' + A.voters]);
+        else L.push(['Most popular scenario: cost', Math.round(t.cost)], ['Most popular scenario: value', Math.round(t.value)], ['Most popular scenario: net (negative = subsidy needed)', Math.round(t.net)], ['Scenarios that are self-funding', A.selfFunding + ' of ' + A.voters]);
+      }
+      var text = L.map(function(r) { return r.map(function(c) { c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+      a.download = (C.title || 'results').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-results.csv';
+      a.click();
+    };
+    function draw() {
+      var body = document.getElementById('rbody');
+      if (!body) return;
+      if (!A) return;
+      var nv = document.getElementById('nv');
+      if (nv) nv.textContent = A.voters;
+      if (map && map.getSource('plots')) map.getSource('plots').setData(plotsFC(function(p) { var o = optById[A.top[p.id]]; return o ? o.color : '#cfcac2'; }, function(p) {
+        var o = optById[A.top[p.id]], tot = Object.keys(A.counts[p.id]).reduce(function(s, k) { return s + A.counts[p.id][k]; }, 0);
+        return p.name + (o ? '\n' + o.label + ' ' + Math.round((A.counts[p.id][o.id] / tot) * 100) + '%' : '');
+      }));
+      if (!A.voters) { body.innerHTML = '<p class="r-note">No votes yet. Scan the code to be the first.</p>'; return; }
+      var sum = function(o) { return Object.keys(o).reduce(function(s, k) { return s + o[k]; }, 0); };
+      var pct = function(n, d) { return d ? Math.round(n / d * 100) + '%' : ''; };
+      var tile = function(label, big, sub, hero) { return '<div class="kpi' + (hero ? ' hero' : '') + '"><small>' + esc(label) + '</small><b>' + esc(big) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>'; };
+      // A ranked horizontal bar list: [{label, color, n, title}], scaled to the largest.
+      var bars = function(items, total) {
+        var max = Math.max.apply(null, items.map(function(x) { return x.n; }).concat([1]));
+        return '<div class="hb">' + items.map(function(x) {
+          return '<div class="lb"><i style="background:' + esc(x.color) + '"></i><span>' + esc(x.label) + '</span></div>'
+            + '<div class="tr" title="' + esc(x.label + ': ' + x.n + ' (' + pct(x.n, total) + ')') + '"><i style="width:' + (x.n / max * 100) + '%;background:' + esc(x.color) + '"></i></div>'
+            + '<div class="v">' + x.n + ' <em>' + pct(x.n, total) + '</em></div>';
+        }).join('') + '</div>';
+      };
+      // A donut: one ring segment per item, 2px gaps like the stacked bars, legend with counts beside it.
+      var donut = function(items, total, unit) {
+        var R = 74, W = 16, S = 2 * (R + W / 2) + 4, C0 = 2 * Math.PI * R, gap = items.length > 1 ? 2 : 0, at = 0;
+        var ring = items.map(function(x) {
+          var len = x.n / total * C0, d = Math.max(0.5, len - gap);
+          var c = '<circle cx="' + S / 2 + '" cy="' + S / 2 + '" r="' + R + '" fill="none" stroke="' + esc(x.color) + '" stroke-width="' + W + '" stroke-dasharray="' + d.toFixed(2) + ' ' + (C0 - d).toFixed(2) + '" stroke-dashoffset="' + (-at).toFixed(2) + '"><title>' + esc(x.label + ': ' + x.n + ' (' + pct(x.n, total) + ')') + '</title></circle>';
+          at += len; return c;
+        }).join('');
+        return '<div class="dn"><svg viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" height="' + S + '" role="img" aria-label="' + esc(items.map(function(x) { return x.label + ' ' + pct(x.n, total); }).join(', ')) + '">'
+          + '<g transform="rotate(-90 ' + S / 2 + ' ' + S / 2 + ')">' + ring + '</g>'
+          + '<text x="50%" y="48%" text-anchor="middle" class="dn-n">' + total + '</text><text x="50%" y="62%" text-anchor="middle" class="dn-u">' + esc(unit) + '</text></svg>'
+          + '<ul>' + items.map(function(x) { return '<li><i style="background:' + esc(x.color) + '"></i><span>' + esc(x.label) + '</span><b>' + x.n + ' <em>' + pct(x.n, total) + '</em></b></li>'; }).join('') + '</ul></div>';
+      };
+      var picks = 0, optTotals = {};
+      C.plots.forEach(function(p) { Object.keys(A.counts[p.id]).forEach(function(k) { optTotals[k] = (optTotals[k] || 0) + A.counts[p.id][k]; picks += A.counts[p.id][k]; }); });
+      var ranked = G.options.filter(function(o) { return optTotals[o.id]; }).sort(function(a, b) { return optTotals[b.id] - optTotals[a.id]; });
+      var h = '<div class="kpis">';
+      if (M.on) {
+        var t = scenario(A.top, A.topStoreys), st = status(t);
+        if (ERV) {
+          var y = t.rent ? t.cost / t.rent : Infinity, sh = shortfall(t);
+          h += tile('The room’s scenario', !t.cost ? 'No cost' : t.rent ? 'Pays back in ' + years(y) : 'No rent', st.cls === 'ok' ? (M.target != null ? 'Within the ' + M.target + '-year target' : 'The most popular use on every plot') : sh ? 'Needs ' + money(sh) + ' to pay back in ' + M.target + ' years' : 'The most popular use on every plot', true)
+            + tile('Build cost', money(t.cost), 'The most popular use on every plot')
+            + tile('Rent a year', money(t.rent), t.rent ? money(t.rent / 12) + ' a month' : 'None of the winning uses earn rent')
+            + tile(M.target != null ? 'Pay back within ' + M.target + ' years' : 'Earn rent', A.selfFunding + ' of ' + A.voters, 'People’s own picks');
+        } else {
+          h += tile('The room’s scenario', t.net >= 0 ? 'Self-funding' : 'Needs ' + money(-t.net), 'The most popular use on every plot', true)
+            + tile('Build cost', money(t.cost)) + tile('Value', money(t.value))
+            + tile('Self-funding', A.selfFunding + ' of ' + A.voters, 'People’s own picks');
+        }
+      } else {
+        var topCat = G.categories.filter(function(c) { return A.cats[c.id]; }).sort(function(a, b) { return A.cats[b.id] - A.cats[a.id]; })[0];
+        h += tile('People who voted', String(A.voters), '', true) + (ranked[0] ? tile('Most picked use', ranked[0].label, optTotals[ranked[0].id] + ' of ' + picks + ' picks') : '')
+          + (topCat ? tile('Most picked category', topCat.label, pct(A.cats[topCat.id], sum(A.cats)) + ' of picks') : '');
+      }
+      h += '</div><div class="d-col"><h2 class="d-h">Each plot</h2>';
+      C.plots.forEach(function(p) {
+        var c = A.counts[p.id], tot = sum(c), o = optById[A.top[p.id]];
+        var order = G.options.filter(function(x) { return c[x.id]; }).sort(function(a, b) { return c[b.id] - c[a.id]; });
+        var facts = plotFacts(p, A.topStoreys[p.id]);
+        if (p.chooseStoreys && o) {
+          var ns = A.ballots.filter(function(b) { return b.picks[p.id] === o.id && b.storeys[p.id]; }).map(function(b) { return b.storeys[p.id]; });
+          if (ns.length > 1 && Math.min.apply(null, ns) !== Math.max.apply(null, ns)) facts += ' · voters chose ' + Math.min.apply(null, ns) + '–' + Math.max.apply(null, ns);
+        }
+        var pf = o && M.on ? status(fin(o, p, A.topStoreys[p.id]), true) : null;
+        h += '<div class="pc"><div class="t"><div><div class="nm">' + esc(p.name) + '</div><div class="facts">' + facts + '</div></div>'
+          + '<div class="win">' + (o ? esc(o.label) + ' ' + pct(c[o.id], tot) + (pf ? '<em class="' + pf.cls + '">' + esc(pf.text) + '</em>' : '') : '<em>No votes yet</em>') + '</div></div>'
+          + '<div class="stack">' + order.map(function(x) { return '<i title="' + esc(x.label + ': ' + c[x.id] + ' (' + pct(c[x.id], tot) + ')') + '" style="flex:' + c[x.id] + ' 1 0;background:' + esc(x.color) + '"></i>'; }).join('') + '</div>'
+          + '<ol>' + order.slice(0, 4).map(function(x) { return '<li><i style="background:' + esc(x.color) + '"></i>' + esc(x.label) + ' <b>' + c[x.id] + '</b></li>'; }).join('') + (order.length > 4 ? '<li>+' + (order.length - 4) + ' more</li>' : '') + '</ol></div>';
+      });
+      h += '</div><div class="d-col">';
+      var useItems = ranked.slice(0, ranked.length > 8 ? 7 : 8).map(function(o) { return { label: o.label, color: o.color, n: optTotals[o.id] }; });
+      if (ranked.length > 8) useItems.push({ label: (ranked.length - 7) + ' other uses', color: '#cfcac2', n: ranked.slice(7).reduce(function(s, o) { return s + optTotals[o.id]; }, 0) });
+      h += '<h2 class="d-h">Most picked uses</h2>' + donut(useItems, picks, 'picks');
+      if (G.categories.length) {
+        var ct = sum(A.cats);
+        h += '<h2 class="d-h">By category</h2>' + donut(G.categories.filter(function(c) { return A.cats[c.id]; }).sort(function(a, b) { return A.cats[b.id] - A.cats[a.id]; }).map(function(c) { return { label: c.label, color: c.color, n: A.cats[c.id] }; }), ct, 'picks');
+      }
+      if (M.on && ERV) {
+        // Each person's own scenario: how long it takes to pay back.
+        var T = M.target, edges = [5, 10, 15, 20, 25, 30, 40], bins = edges.map(function(e, i) { return { label: (i ? edges[i - 1] : 0) + '–' + e, hi: e, n: 0 }; });
+        bins.push({ label: edges[edges.length - 1] + '+', hi: Infinity, n: 0 }, { label: 'No rent', hi: null, n: 0 });
+        A.ballots.forEach(function(b) {
+          var s = scenario(b.picks, b.storeys);
+          if (!s.rent) { if (s.cost) bins[bins.length - 1].n++; else bins[0].n++; return; }
+          var yy = s.cost / s.rent;
+          for (var i = 0; i < bins.length - 1; i++) if (yy < bins[i].hi || bins[i].hi === Infinity) { bins[i].n++; break; }
+        });
+        var bmax = Math.max.apply(null, bins.map(function(x) { return x.n; }).concat([1]));
+        var kind = function(x) { return x.hi === null ? 'bad' : T == null || x.hi <= T ? 'ok' : 'warn'; };
+        h += '<h2 class="d-h">How long people’s picks take to pay back</h2><div class="hist">' + bins.map(function(x) {
+          return '<div class="col" title="' + esc(x.label + (x.hi === null ? '' : ' years') + ': ' + x.n + (x.n === 1 ? ' person' : ' people')) + '"><span class="n">' + (x.n || '') + '</span><i class="' + kind(x) + '" style="height:' + (x.n / bmax * 100) + '%"></i><span class="x">' + esc(x.label) + '</span></div>';
+        }).join('') + '</div><div class="leg">' + (T != null ? '<span><i class="ok"></i>Within ' + T + ' years</span><span><i class="warn"></i>Longer</span>' : '<span><i class="ok"></i>Earns rent</span>') + '<span><i class="bad"></i>No rent: fully subsidised</span></div>';
+      } else if (M.on) {
+        var nOk = A.selfFunding, nNo = A.voters - nOk;
+        h += '<h2 class="d-h">People’s own picks</h2>' + bars([{ label: 'Self-funding', color: 'var(--teal)', n: nOk }, { label: 'Need subsidy', color: 'var(--amber)', n: nNo }], A.voters);
+      }
+      h += '</div>';
+      body.innerHTML = h;
+      var upd = document.getElementById('upd');
+      if (upd && last) upd.textContent = 'Updated ' + last.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    function load() {
+      if (!G.readUrl) { var b = document.getElementById('rbody'); if (b) b.innerHTML = '<p>This poll isn’t connected to a results flow yet (Settings > Co-Design > Read URL).</p>'; return; }
+      fetch(G.readUrl, { cache: 'no-store' }).then(function(r) { return r.json(); }).then(function(rows) {
+        A = aggregate(Array.isArray(rows) ? rows : rows && rows.value ? rows.value : []);
+        last = new Date();
+        draw();
+      }).catch(function() { var b = document.getElementById('rbody'); if (b && !A) b.innerHTML = '<p>Couldn’t load results just now. Retrying…</p>'; });
+    }
+    load();
+    if (!inline) setInterval(load, 10000);
+  }
+
+  if (mode === 'results') results(false); else vote();
+})({"title":"Co-Design","intro":"intro blah blah blah ","project":"Assembly Rooms - Particapatory  Budgeting","token":"pk.eyJ1IjoiaGVtc2xleWNocmlzdG9waGVyIiwiYSI6ImNtcDVwZjZnMjBtb20yc3M3OTdtcWUzNTIifQ.ZGpE7HmaIwUHopGj1nWW3A","style":"mapbox://styles/mapbox/light-v11","accent":"#c0392b","redLine":[[-2.220889101842431,53.344233988117026],[-2.2212688094226394,53.34357281055014],[-2.2204039199351655,53.3433807522878],[-2.2200294860723204,53.34326110899866],[-2.2198079899836216,53.34305330669815],[-2.219776347685496,53.34290532565487],[-2.2195495778814234,53.342735304247526],[-2.2182100539194494,53.34403878437834],[-2.218711056975735,53.34421509747179],[-2.2189114581980505,53.34426232406946],[-2.2198449059990537,53.344098604973794],[-2.2201718764147245,53.34406082355474],[-2.220889101842431,53.344233988117026]],"group":{"id":"cg1","label":"The Assembly Rooms","submitUrl":"https://default8f1dd42696094019b47568f7400a1c.8a.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/15/workflows/84399b2edaa641328e33a709f58f24cf/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=az-nnDgsnVQKS1-dd58RG5zWqET5a0-NT4y37lwIgmI","readUrl":"https://default8f1dd42696094019b47568f7400a1c.8a.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/c3da8645cd8f473894fa7927aca141e0/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=PBbij21Hatn-eIw5aSCJDc-KrWttuWoF2aCeKUhuECM","categories":[{"id":"cc1795625899035_0","label":"Hotel","color":"#b07cc6"},{"id":"cc1795625899035_1","label":"Food & Beverage","color":"#4a90c9"},{"id":"cc1795625899035_2","label":"Retail","color":"#e0b93b"},{"id":"cc1795625899035_3","label":"Community & Civic","color":"#5aa86b"},{"id":"cc1795625899035_4","label":"Cultural","color":"#e08a5a"},{"id":"cc1795625899035_5","label":"Residential","color":"#d4524f"},{"id":"cc1795625899035_6","label":"Office","color":"#6f8fb3"}],"options":[{"id":"co1795625899035_0","label":"3 Star Hotel","color":"#845d95","categoryId":"cc1795625899035_0","costM2":3200,"valueM2":22,"groundOnly":false},{"id":"co1795625899035_1","label":"4 Star Boutique Hotel","color":"#b483c9","categoryId":"cc1795625899035_0","costM2":4200,"valueM2":22,"groundOnly":false},{"id":"co1795625899035_2","label":"5 Star Luxury Hotel","color":"#ccaada","categoryId":"cc1795625899035_0","costM2":5500,"valueM2":25,"groundOnly":false},{"id":"co1795625899035_3","label":"Café","color":"#386c97","categoryId":"cc1795625899035_1","costM2":3500,"valueM2":25,"groundOnly":false},{"id":"co1795625899035_4","label":"Restaurant","color":"#5396cc","categoryId":"cc1795625899035_1","costM2":3500,"valueM2":25,"groundOnly":false},{"id":"co1795625899035_5","label":"Bar","color":"#89b7dc","categoryId":"cc1795625899035_1","costM2":3500,"valueM2":25,"groundOnly":false},{"id":"co1795625899035_6","label":"Independent Retail","color":"#a88b2c","categoryId":"cc1795625899035_2","costM2":2250,"valueM2":18,"groundOnly":false},{"id":"co1795625899035_7","label":"Destination Retail","color":"#ebd280","categoryId":"cc1795625899035_2","costM2":2250,"valueM2":25,"groundOnly":false},{"id":"co1795625899035_8","label":"Community Centre","color":"#447e50","categoryId":"cc1795625899035_3","costM2":3000,"valueM2":3,"groundOnly":false},{"id":"co1795625899035_9","label":"Public Open Space","color":"#62ac72","categoryId":"cc1795625899035_3","costM2":750,"valueM2":0,"groundOnly":false},{"id":"co1795625899035_10","label":"Public Service Hub","color":"#94c69f","categoryId":"cc1795625899035_3","costM2":3000,"valueM2":3,"groundOnly":false},{"id":"co1795625899035_11","label":"Museum","color":"#a86844","categoryId":"cc1795625899035_4","costM2":4500,"valueM2":3,"groundOnly":false},{"id":"co1795625899035_12","label":"Gallery/Exhibition","color":"#d58356","categoryId":"cc1795625899035_4","costM2":4250,"valueM2":3,"groundOnly":false},{"id":"co1795625899035_13","label":"Creative Studios","color":"#e59c73","categoryId":"cc1795625899035_4","costM2":3000,"valueM2":15,"groundOnly":false},{"id":"co1795625899035_14","label":"Performance Space","color":"#ebb394","categoryId":"cc1795625899035_4","costM2":6000,"valueM2":5,"groundOnly":false},{"id":"co1795625899035_15","label":"Residential","color":"#9f3e3b","categoryId":"cc1795625899035_5","costM2":2400,"valueM2":24,"groundOnly":false},{"id":"co1795625899035_16","label":"BTR","color":"#c94e4b","categoryId":"cc1795625899035_5","costM2":2600,"valueM2":24,"groundOnly":false},{"id":"co1795625899035_17","label":"Affordable Housing","color":"#da6c69","categoryId":"cc1795625899035_5","costM2":2300,"valueM2":24,"groundOnly":false},{"id":"co1795625899035_18","label":"Student Accommodation","color":"#e38f8d","categoryId":"cc1795625899035_5","costM2":2300,"valueM2":24,"groundOnly":false},{"id":"co1795625899035_19","label":"Office","color":"#6f8fb3","categoryId":"cc1795625899035_6","costM2":2750,"valueM2":19,"groundOnly":true}],"money":{"on":true,"mode":"erv","target":25,"heritage":1,"storeyMult":{"2":1.05,"3":1.1,"4":1.2,"5":1.35,"6":1.5},"currency":"£","cap":null,"blockOverCap":false,"showVoters":true},"showResults":false},"voteUrl":"","plots":[{"id":"z1795623073732","name":"Assembly Rooms (original)","ring":[[-5.9282651721135835,54.600900787261],[-5.927995278362715,54.60099844997427],[-5.927823212424073,54.60083969770821],[-5.928095881432512,54.60074364223894],[-5.9282651721135835,54.600900787261]],"areaM2":423,"color":"#2255aa","storeys":1,"chooseStoreys":false,"heritage":2,"allowed":["co1795625899035_1","co1795625899035_2","co1795625899035_3","co1795625899035_4","co1795625899035_5","co1795625899035_6","co1795625899035_7","co1795625899035_8","co1795625899035_10","co1795625899035_11","co1795625899035_12","co1795625899035_13","co1795625899035_14","co1795625899035_19"]},{"id":"z1795623339658","name":"Assembly Rooms (modern extensions)","ring":[[-5.928053545021186,54.60104860455627],[-5.927987599759234,54.60107028272242],[-5.928072706233053,54.601159801627176],[-5.9282206813928155,54.60111098747055],[-5.928370256366179,54.60100967666139],[-5.928461164724723,54.600940823145294],[-5.928474789854306,54.60094703198942],[-5.92851493857026,54.60091640869928],[-5.928388845627097,54.60085662647859],[-5.928005240333022,54.60099486762758],[-5.928053545021186,54.60104860455627]],"areaM2":521,"color":"#22aa76","storeys":1,"chooseStoreys":false,"heritage":1,"allowed":["co1795625899035_1","co1795625899035_2","co1795625899035_3","co1795625899035_4","co1795625899035_5","co1795625899035_6","co1795625899035_7","co1795625899035_8","co1795625899035_10","co1795625899035_11","co1795625899035_12","co1795625899035_13","co1795625899035_14","co1795625899035_19"]},{"id":"z1795624859303","name":"5-9 North Street","ring":[[-5.928538147345279,54.60112080443628],[-5.928354454008058,54.601020546308376],[-5.928460608449427,54.60094140905187],[-5.928475377762794,54.600947023524384],[-5.928518301080345,54.60091387138928],[-5.928702455957534,54.600997286387724],[-5.928538147345279,54.60112080443628]],"areaM2":262,"color":"#ca3f5b","storeys":1,"chooseStoreys":false,"heritage":1.25,"allowed":["co1795625899035_0","co1795625899035_1","co1795625899035_2","co1795625899035_3","co1795625899035_4","co1795625899035_5","co1795625899035_6","co1795625899035_7","co1795625899035_8","co1795625899035_10","co1795625899035_11","co1795625899035_12","co1795625899035_13","co1795625899035_14","co1795625899035_15","co1795625899035_16","co1795625899035_17","co1795625899035_18","co1795625899035_19"]},{"id":"z1795624905093","name":"Braddell Building","ring":[[-5.928803199467609,54.601042373840954],[-5.928617120810031,54.601185795453546],[-5.928516135973638,54.60114155157302],[-5.928538690961972,54.60112017196272],[-5.928702727244854,54.60099694204479],[-5.928803199467609,54.601042373840954]],"areaM2":166,"color":"#ec5dee","storeys":1,"chooseStoreys":false,"heritage":1.5,"allowed":["co1795625899035_1","co1795625899035_2","co1795625899035_3","co1795625899035_4","co1795625899035_5","co1795625899035_6","co1795625899035_7","co1795625899035_8","co1795625899035_10","co1795625899035_11","co1795625899035_12","co1795625899035_13","co1795625899035_14","co1795625899035_15","co1795625899035_16","co1795625899035_17","co1795625899035_18","co1795625899035_19"]},{"id":"z1795624946352","name":"Donegall Street Car Park","ring":[[-5.928616311666985,54.601185085866916],[-5.928589917882221,54.60120587887155],[-5.928215126132812,54.60131840553501],[-5.928073655444081,54.60116062349525],[-5.928218293387204,54.60111292182751],[-5.92835448531838,54.60101996457166],[-5.928538186063065,54.60112026054915],[-5.928514959531867,54.60114227670661],[-5.928616311666985,54.601185085866916]],"areaM2":585,"color":"#ffe357","storeys":6,"chooseStoreys":true,"heritage":1,"allowed":null}]});</script></body></html>
